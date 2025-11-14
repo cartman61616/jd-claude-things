@@ -37,6 +37,36 @@
       "skills": [
         "./skills/data-analysis-patterns"
       ]
+    },
+    {
+      "name": "angular-development",
+      "source": "./plugins/angular-development",
+      "description": "Modern Angular development with standalone components and signals",
+      "version": "1.0.0",
+      "author": {
+        "name": "Unknown",
+        "url": ""
+      },
+      "homepage": "",
+      "repository": "",
+      "license": "MIT",
+      "keywords": [
+        "web",
+        "angular-development"
+      ],
+      "category": "web",
+      "strict": false,
+      "agents": [
+        "./agents/angular-development-expert.md",
+        "./agents/ngrx-expert.md"
+      ],
+      "commands": [
+        "./commands/angular-development-scaffold.md"
+      ],
+      "skills": [
+        "./skills/angular-development-patterns",
+        "./skills/rxjs-patterns"
+      ]
     }
   ]
 }
