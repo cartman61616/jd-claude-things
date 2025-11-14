@@ -1,0 +1,42 @@
+{
+  "name": "custom-subagents",
+  "owner": {
+    "name": "JXD30OD",
+    "email": "",
+    "url": ""
+  },
+  "metadata": {
+    "description": "Custom subagent plugins for specialized AI tasks",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "data-analysis",
+      "source": "./plugins/data-analysis",
+      "description": "Advanced data analysis and visualization",
+      "version": "1.0.0",
+      "author": {
+        "name": "Unknown",
+        "url": ""
+      },
+      "homepage": "",
+      "repository": "",
+      "license": "MIT",
+      "keywords": [
+        "development",
+        "data-analysis"
+      ],
+      "category": "development",
+      "strict": false,
+      "agents": [
+        "./agents/data-analysis-expert.md"
+      ],
+      "commands": [
+        "./commands/data-analysis-scaffold.md"
+      ],
+      "skills": [
+        "./skills/data-analysis-patterns"
+      ]
+    }
+  ]
+}
