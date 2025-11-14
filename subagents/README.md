@@ -2,6 +2,8 @@
 
 A comprehensive system for creating, managing, and deploying specialized AI subagents following the Claude Code plugin architecture (inspired by [wshobson/agents](https://github.com/wshobson/agents)).
 
+**🔥 Now with GitHub Copilot support!** Write plugins once, use with both Claude Code and GitHub Copilot through our hybrid architecture.
+
 ## Overview
 
 This system organizes specialized AI agents, skills, and commands into modular plugins. Each plugin is self-contained and follows a consistent structure:
@@ -9,6 +11,7 @@ This system organizes specialized AI agents, skills, and commands into modular p
 - **Agents**: Role-definition templates for specialized AI behaviors
 - **Commands**: Slash commands for workflows and scaffolding
 - **Skills**: Progressive disclosure knowledge packages
+- **Hybrid Export**: Automatic conversion to GitHub Copilot format
 
 ## Directory Structure
 
@@ -49,7 +52,17 @@ This creates:
 - Plugin README
 - Marketplace registration
 
-### 2. Add Components to Existing Plugin
+### 2. Export for GitHub Copilot
+
+```bash
+python subagent_builder.py export-copilot
+```
+
+This generates `.github/copilot-instructions.md` with all your plugins converted to Copilot format. Now both Claude Code and GitHub Copilot can use your agents!
+
+**📖 See [HYBRID_COPILOT.md](./HYBRID_COPILOT.md) for complete hybrid architecture documentation.**
+
+### 3. Add Components to Existing Plugin
 
 #### Add an Agent
 ```bash

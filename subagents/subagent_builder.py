@@ -914,6 +914,233 @@ MIT
 
         return False
 
+    # === GitHub Copilot Integration ===
+
+    def export_to_copilot(self, output_dir: Path = None) -> Path:
+        """
+        Export all plugins to GitHub Copilot format
+
+        Args:
+            output_dir: Directory to write Copilot files (defaults to repo root)
+
+        Returns:
+            Path to the generated copilot-instructions.md file
+        """
+        if output_dir is None:
+            # Go up one level from subagents to repo root
+            output_dir = self.base_dir.parent / ".github"
+
+        output_dir.mkdir(parents=True, exist_ok=True)
+        copilot_file = output_dir / "copilot-instructions.md"
+
+        # Generate Copilot instructions
+        content = self._generate_copilot_instructions()
+
+        with open(copilot_file, 'w') as f:
+            f.write(content)
+
+        print(f"✓ GitHub Copilot instructions generated at: {copilot_file}")
+        return copilot_file
+
+    def _generate_copilot_instructions(self) -> str:
+        """Generate GitHub Copilot instructions from all plugins"""
+        lines = []
+
+        # Header
+        lines.append("# GitHub Copilot Workspace Instructions")
+        lines.append("")
+        lines.append("This workspace contains specialized AI agents and knowledge bases.")
+        lines.append("These instructions help Copilot understand the available tools and patterns.")
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+
+        # Process each plugin
+        for plugin in self.marketplace.get("plugins", []):
+            plugin_name = plugin["name"]
+            plugin_dir = self.plugins_dir / plugin_name
+
+            lines.append(f"## Plugin: {plugin_name}")
+            lines.append("")
+            lines.append(f"**Description**: {plugin['description']}")
+            lines.append(f"**Category**: {plugin['category']}")
+            lines.append("")
+
+            # Export agents
+            if "agents" in plugin:
+                lines.append("### Available Agents")
+                lines.append("")
+                for agent_path in plugin["agents"]:
+                    agent_file = plugin_dir / agent_path.lstrip("./")
+                    if agent_file.exists():
+                        agent_content = self._convert_agent_to_copilot(agent_file)
+                        lines.append(agent_content)
+                        lines.append("")
+
+            # Export skills
+            if "skills" in plugin:
+                lines.append("### Knowledge & Patterns")
+                lines.append("")
+                for skill_path in plugin["skills"]:
+                    skill_file = plugin_dir / skill_path.lstrip("./") / "SKILL.md"
+                    if skill_file.exists():
+                        skill_content = self._convert_skill_to_copilot(skill_file)
+                        lines.append(skill_content)
+                        lines.append("")
+
+            # Export commands
+            if "commands" in plugin:
+                lines.append("### Workflow Patterns")
+                lines.append("")
+                for command_path in plugin["commands"]:
+                    command_file = plugin_dir / command_path.lstrip("./")
+                    if command_file.exists():
+                        command_content = self._convert_command_to_copilot(command_file)
+                        lines.append(command_content)
+                        lines.append("")
+
+            lines.append("---")
+            lines.append("")
+
+        # Footer
+        lines.append("## General Guidelines")
+        lines.append("")
+        lines.append("When assisting with code:")
+        lines.append("- Follow the patterns and best practices from the relevant agents")
+        lines.append("- Use modern, production-ready approaches")
+        lines.append("- Include comprehensive error handling")
+        lines.append("- Add type hints and documentation")
+        lines.append("- Consider security implications")
+        lines.append("- Write tests alongside implementation")
+        lines.append("")
+
+        return "\n".join(lines)
+
+    def _convert_agent_to_copilot(self, agent_file: Path) -> str:
+        """Convert an agent markdown file to Copilot instruction format"""
+        with open(agent_file, 'r') as f:
+            content = f.read()
+
+        lines = []
+        agent_name = agent_file.stem.replace('-', ' ').title()
+
+        lines.append(f"#### {agent_name}")
+        lines.append("")
+
+        # Extract key sections from agent
+        # Take first few paragraphs as context
+        paragraphs = content.split('\n\n')
+
+        # Add role description (usually first paragraph)
+        if paragraphs:
+            lines.append(paragraphs[0])
+            lines.append("")
+
+        # Extract capabilities if present
+        if "## Purpose & Capabilities" in content:
+            capabilities_start = content.index("## Purpose & Capabilities")
+            capabilities_end = content.find("##", capabilities_start + 10)
+            if capabilities_end == -1:
+                capabilities_section = content[capabilities_start:]
+            else:
+                capabilities_section = content[capabilities_start:capabilities_end]
+
+            # Clean up and add
+            cap_lines = [line for line in capabilities_section.split('\n') if line.strip()]
+            if len(cap_lines) > 1:
+                lines.extend(cap_lines[1:6])  # Add first 5 lines after header
+                lines.append("")
+
+        return "\n".join(lines)
+
+    def _convert_skill_to_copilot(self, skill_file: Path) -> str:
+        """Convert a skill SKILL.md file to Copilot knowledge format"""
+        with open(skill_file, 'r') as f:
+            content = f.read()
+
+        lines = []
+
+        # Extract YAML frontmatter
+        if content.startswith('---'):
+            end_frontmatter = content.index('---', 3)
+            frontmatter = content[3:end_frontmatter].strip()
+            main_content = content[end_frontmatter + 3:].strip()
+
+            # Parse frontmatter for name and description
+            name = ""
+            description = ""
+            for line in frontmatter.split('\n'):
+                if line.startswith('name:'):
+                    name = line.split(':', 1)[1].strip()
+                elif line.startswith('description:'):
+                    description = line.split(':', 1)[1].strip()
+
+            skill_name = name.replace('-', ' ').title()
+            lines.append(f"**Skill: {skill_name}**")
+            lines.append("")
+            if description:
+                lines.append(description)
+                lines.append("")
+
+            # Extract core concepts and patterns
+            if "## Core Concepts" in main_content:
+                concepts_start = main_content.index("## Core Concepts")
+                concepts_end = main_content.find("##", concepts_start + 10)
+                if concepts_end == -1:
+                    concepts_section = main_content[concepts_start:]
+                else:
+                    concepts_section = main_content[concepts_start:concepts_end]
+
+                # Add condensed version
+                lines.append("Key concepts:")
+                concept_lines = [line for line in concepts_section.split('\n') if line.strip() and not line.startswith('#')]
+                lines.extend(concept_lines[:10])  # First 10 relevant lines
+                lines.append("")
+
+        return "\n".join(lines)
+
+    def _convert_command_to_copilot(self, command_file: Path) -> str:
+        """Convert a command markdown file to Copilot workflow hint"""
+        with open(command_file, 'r') as f:
+            content = f.read()
+
+        lines = []
+        command_name = command_file.stem.replace('-', ' ').title()
+
+        lines.append(f"**Workflow: {command_name}**")
+        lines.append("")
+
+        # Extract first section (usually usage or description)
+        paragraphs = content.split('\n\n')
+        if len(paragraphs) > 1:
+            # Get description
+            for para in paragraphs[:3]:
+                if not para.startswith('#') and para.strip():
+                    lines.append(para.strip())
+                    break
+            lines.append("")
+
+        # Extract project structure if present
+        if "## Project Structure" in content:
+            struct_start = content.index("## Project Structure")
+            struct_end = content.find("##", struct_start + 10)
+            if struct_end == -1:
+                struct_section = content[struct_start:]
+            else:
+                struct_section = content[struct_start:struct_end]
+
+            lines.append("Typical structure:")
+            lines.append("")
+            # Find code block
+            if "```" in struct_section:
+                code_start = struct_section.index("```")
+                code_end = struct_section.index("```", code_start + 3)
+                code_block = struct_section[code_start:code_end + 3]
+                lines.append(code_block)
+                lines.append("")
+
+        return "\n".join(lines)
+
 
 def main():
     """Interactive CLI for the SubagentBuilder"""
@@ -935,6 +1162,8 @@ def main():
         print("    python subagent_builder.py list")
         print("    python subagent_builder.py info <plugin-name>")
         print("    python subagent_builder.py delete <plugin-name>")
+        print("\n  GitHub Copilot Integration:")
+        print("    python subagent_builder.py export-copilot")
         sys.exit(1)
 
     command = sys.argv[1]
@@ -1032,6 +1261,9 @@ def main():
         name = sys.argv[2]
         if not builder.delete_plugin(name):
             print(f"Plugin '{name}' not found.")
+
+    elif command == "export-copilot":
+        builder.export_to_copilot()
 
     else:
         print(f"Unknown command: {command}")

@@ -7,6 +7,16 @@ cd /path/to/subagents
 chmod +x subagent_builder.py
 ```
 
+## 🔥 Hybrid Architecture
+
+This system supports **both Claude Code and GitHub Copilot**!
+
+- Create plugins once
+- Export to Copilot format: `python subagent_builder.py export-copilot`
+- Use with both platforms
+
+See [HYBRID_COPILOT.md](./HYBRID_COPILOT.md) for details.
+
 ## Common Commands
 
 ### Create New Plugin
@@ -50,6 +60,16 @@ python subagent_builder.py info <plugin-name>
 
 # Remove from registry
 python subagent_builder.py delete <plugin-name>
+```
+
+### GitHub Copilot Integration
+
+```bash
+# Export all plugins to Copilot format
+python subagent_builder.py export-copilot
+
+# This generates: .github/copilot-instructions.md
+# Run this after creating or modifying plugins
 ```
 
 ## Plugin Categories
